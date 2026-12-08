@@ -1,15 +1,21 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 /// <summary>
-/// マウス条件・タッチパッド条件で使用する入力クラス。
-/// 
+/// 押し込みを保持しながらドラッグする方式の入力クラス。
+///
 /// 【操作方法】
 ///   - 左クリック（またはタッチパッド押し込み）を保持しながらドラッグ → 方向入力
-///   - ドラッグ距離がdeadZoneを超えた時点で方向が確定する
+///   - ドラッグ距離が DeadZone を超えた時点で方向が確定する
 ///   - クリックを離すと方向はゼロに戻る
-/// 
-/// マウスとタッチパッドはUnity上で同じMouseButton(0)として扱われるため、
-/// 実験者が物理的にデバイスを切り替えることで条件を分ける。
+///
+/// 【現在は使っていない】
+/// マウス・タッチパッド条件は VirtualStickInput（クリックで中心を置き、
+/// あとはカーソル移動で操作する方式）に置き換えた。
+/// 押し込みを保持し続けるのはタッチパッドで負荷が高く、また「押し込み」という
+/// 操作が入ると、本研究が見たい directness と接触性の比較に別の要素が混ざるため。
+///
+/// ただし「押し込みの有無」自体を条件として比較する研究（6条件案）では
+/// 使う可能性があるので、クラスは残している。
 /// </summary>
 public class DragGestureInput : IInput
 {
@@ -20,9 +26,6 @@ public class DragGestureInput : IInput
     // ドラッグ開始位置
     private Vector2 dragStartPos;
     private bool isDragging = false;
-
-    // この距離（px）以上ドラッグした場合に方向を確定する
-    private const float DeadZone = 10f;
 
     public void UpdateInput()
     {
@@ -48,7 +51,7 @@ public class DragGestureInput : IInput
             Vector2 currentPos = Input.mousePosition;
             Vector2 delta = currentPos - dragStartPos;
 
-            if (delta.magnitude >= DeadZone)
+            if (delta.magnitude >= GestureInputConfig.DeadZone)
             {
                 // ドラッグ方向を正規化してXZ平面の方向に変換
                 Vector2 normalized = delta.normalized;
@@ -69,10 +72,19 @@ public class DragGestureInput : IInput
         }
 
         // --- スピードアップ（Submit）---
-        // ダブルクリック相当の操作をSubmitに割り当てる場合はここに追加
         Submit = false;
 
         // --- ポーズ ---
         Pause = Input.GetButtonDown("Cancel");
+    }
+
+    /// <summary>
+    /// 入力の状態を初期に戻す。ドラッグ中の状態を解除する。
+    /// 落下して復帰したときや、計測区間の外で呼ぶ。
+    /// </summary>
+    public void ResetInput()
+    {
+        isDragging = false;
+        Direction = Vector3.zero;
     }
 }

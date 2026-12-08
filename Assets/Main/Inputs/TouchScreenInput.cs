@@ -1,13 +1,19 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 /// <summary>
-/// タッチスクリーン条件で使用する入力クラス。
-/// 
+/// 直接タッチ条件・ペン条件で使用する入力クラス。
+///
 /// 【操作方法】
-///   - 画面に触れながらスワイプ → 方向入力
-///   - タッチ開始点からの移動方向・距離で方向を決定する
-///   - 指を離すと方向はゼロに戻る
-/// 
+///   - 画面に触れた位置が「ジョイスティックの中心」になる
+///   - そのまま指（ペン）を動かすと、中心からの向きと距離で方向・速度が決まる
+///   - 指を離すと方向はゼロに戻り、中心も消える
+///   - 触れ直すと、新しい位置が中心になる
+///
+/// マウス・タッチパッド条件の VirtualStickInput と、仕組みをそろえている。
+/// どちらも「基準点を置く → そこからの変位で方向と速度を決める」という形で、
+/// 違いは基準点の置き方（触れるか、クリックするか）だけ。
+/// steering 課題も同じ考え方なので、課題間で操作のしかたが揃う。
+///
 /// Unityエディタ上でのデバッグ時はマウス入力をタッチとして代替する。
 /// </summary>
 public class TouchScreenInput : IInput
@@ -16,11 +22,17 @@ public class TouchScreenInput : IInput
     public bool Submit { get; set; }
     public bool Pause { get; set; }
 
-    private Vector2 touchStartPos;
-    private bool isTouching = false;
+    /// <summary>ジョイスティックの中心（画面座標）。触れていなければ null。</summary>
+    public Vector2? Center { get; private set; }
 
-    // この距離（px）以上スワイプした場合に方向を確定する
-    private const float DeadZone = 15f;
+    /// <summary>現在触れている位置（表示用）。</summary>
+    public Vector2 CursorPosition { get; private set; }
+
+    /// <summary>この距離（px）以上動かすと方向が決まる。</summary>
+    private const float DeadZone = 12f;
+
+    /// <summary>倒しきったとみなす距離（px）。VirtualStickInput と同じ値にする。</summary>
+    public const float MaxRadius = 160f;
 
     public void UpdateInput()
     {
@@ -32,7 +44,7 @@ public class TouchScreenInput : IInput
             return;
         }
 
-        // --- タッチ入力（実機） ---
+        // --- タッチ入力（実機）---
         if (Input.touchCount > 0)
         {
             UpdateFromTouch(Input.GetTouch(0));
@@ -42,6 +54,13 @@ public class TouchScreenInput : IInput
         else
         {
             UpdateFromMouseFallback();
+        }
+#else
+        else
+        {
+            // 指が離れたら入力をゼロに戻す
+            Center = null;
+            Direction = Vector3.zero;
         }
 #endif
 
@@ -54,52 +73,91 @@ public class TouchScreenInput : IInput
         switch (touch.phase)
         {
             case TouchPhase.Began:
-                touchStartPos = touch.position;
-                isTouching = true;
+                Center = touch.position;
+                CursorPosition = touch.position;
                 Direction = Vector3.zero;
                 break;
 
             case TouchPhase.Moved:
             case TouchPhase.Stationary:
-                if (isTouching)
-                {
-                    Vector2 delta = touch.position - touchStartPos;
-                    Direction = delta.magnitude >= DeadZone
-                        ? new Vector3(delta.normalized.x, 0f, delta.normalized.y)
-                        : Vector3.zero;
-                }
+                CursorPosition = touch.position;
+                ApplyDirection();
                 break;
 
             case TouchPhase.Ended:
             case TouchPhase.Canceled:
-                isTouching = false;
+                Center = null;
                 Direction = Vector3.zero;
                 break;
         }
     }
 
-#if UNITY_EDITOR
-    private Vector2 editorTouchStart;
-    private bool editorTouching = false;
+    /// <summary>
+    /// 中心からの距離と向きから、方向と速度の強さを決める。
+    ///
+    /// ペンギンの速度は Direction の長さに比例するため
+    /// （PlayerController: target = direction * maxSpeed）、
+    /// 倒した量を長さとして返すと「少し動かせばゆっくり、大きく動かせば最高速」になる。
+    /// </summary>
+    private void ApplyDirection()
+    {
+        if (!Center.HasValue)
+        {
+            Direction = Vector3.zero;
+            return;
+        }
 
+        Vector2 delta = CursorPosition - Center.Value;
+        float distance = delta.magnitude;
+
+        if (distance >= DeadZone)
+        {
+            float strength = Mathf.Clamp01((distance - DeadZone) / (MaxRadius - DeadZone));
+            Vector2 dir = delta.normalized;
+            Direction = new Vector3(dir.x, 0f, dir.y) * strength;
+        }
+        else
+        {
+            Direction = Vector3.zero;
+        }
+    }
+
+    /// <summary>
+    /// 入力の状態を初期に戻す。触れた位置（中心）と倒した量を消す。
+    /// 落下して復帰したときや、計測区間の外で呼ぶ。
+    /// </summary>
+    public void ResetInput()
+    {
+        Center = null;
+        Direction = Vector3.zero;
+    }
+
+    /// <summary>倒した量の割合（0〜1）。表示でつまみの位置を決めるのに使う。</summary>
+    public float GetTiltRatio()
+    {
+        if (!Center.HasValue) { return 0f; }
+        float d = (CursorPosition - Center.Value).magnitude;
+        if (d < DeadZone) { return 0f; }
+        return Mathf.Clamp01((d - DeadZone) / (MaxRadius - DeadZone));
+    }
+
+#if UNITY_EDITOR
     private void UpdateFromMouseFallback()
     {
         if (Input.GetMouseButtonDown(0))
         {
-            editorTouchStart = Input.mousePosition;
-            editorTouching = true;
+            Center = Input.mousePosition;
+            CursorPosition = Input.mousePosition;
             Direction = Vector3.zero;
         }
-        if (editorTouching && Input.GetMouseButton(0))
+        else if (Input.GetMouseButton(0))
         {
-            Vector2 delta = (Vector2)Input.mousePosition - editorTouchStart;
-            Direction = delta.magnitude >= DeadZone
-                ? new Vector3(delta.normalized.x, 0f, delta.normalized.y)
-                : Vector3.zero;
+            CursorPosition = Input.mousePosition;
+            ApplyDirection();
         }
-        if (Input.GetMouseButtonUp(0))
+        else if (Input.GetMouseButtonUp(0))
         {
-            editorTouching = false;
+            Center = null;
             Direction = Vector3.zero;
         }
     }
