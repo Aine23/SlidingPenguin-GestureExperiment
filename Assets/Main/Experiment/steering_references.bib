@@ -1,0 +1,110 @@
+% ===== 本研究のパイロット（steering課題）の直接の先行研究 =====
+
+% 入力デバイスを直線・円形のsteering課題で比較した最初の研究。
+% 本研究のパイロット設計の直接の根拠。タッチパッドが最下位グループという知見は
+% 本研究の仮説（H3: directnessと精度コスト）の裏付けにもなる。
+@inproceedings{accot1999performance,
+  author    = {Accot, Johnny and Zhai, Shumin},
+  title     = {Performance Evaluation of Input Devices in Trajectory-Based Tasks:
+               An Application of the Steering Law},
+  booktitle = {Proceedings of the ACM SIGCHI Conference on Human Factors in Computing Systems (CHI '99)},
+  year      = {1999},
+  pages     = {466--472},
+  publisher = {ACM},
+  doi       = {10.1145/302979.303133}
+}
+
+% コーナーを含む経路のsteering。コーナー角度が移動時間に有意に影響すること、
+% コーナー手前で減速・停止して再加速する挙動、幅が広いと「コーナーカット」が
+% 起きることを示した。本研究の折れ線条件の根拠。
+@inproceedings{pastel2006corners,
+  author    = {Pastel, Robert},
+  title     = {Measuring the Difficulty of Steering Through Corners},
+  booktitle = {Proceedings of the SIGCHI Conference on Human Factors in Computing Systems (CHI '06)},
+  year      = {2006},
+  pages     = {1087--1096},
+  publisher = {ACM},
+  address   = {Montr\'{e}al, Qu\'{e}bec, Canada},
+  doi       = {10.1145/1124772.1124934}
+}
+
+% 直線区間をつないだ経路（joined paths）のsteering。
+% 単一の直線・円形以外の経路についての知見が乏しいことを指摘。
+@inproceedings{yamanaka2017sequential,
+  author    = {Yamanaka, Shota and Stuerzlinger, Wolfgang and Miyashita, Homei},
+  title     = {Steering Through Sequential Linear Path Segments},
+  booktitle = {Proceedings of the 2017 CHI Conference on Human Factors in Computing Systems (CHI '17)},
+  year      = {2017},
+  publisher = {ACM},
+  doi       = {10.1145/3025453.3025836}
+}
+
+% 複雑な曲線経路へのsteering則の拡張。総曲率パラメータKを導入。
+% 試行を鏡映して経路の初期方向を予測させない工夫を採用しており、
+% 本研究の曲線条件の鏡映はこれに倣った。
+@inproceedings{chen2025curves,
+  author    = {Chen, Jennie J. Y. and Fels, Sidney S.},
+  title     = {Curves Ahead: Enhancing the Steering Law for Complex Curved Trajectories},
+  booktitle = {Proceedings of the 2025 CHI Conference on Human Factors in Computing Systems (CHI '25)},
+  year      = {2025},
+  articleno = {975},
+  numpages  = {12},
+  publisher = {ACM},
+  address   = {Yokohama, Japan},
+  doi       = {10.1145/3706598.3713102}
+}
+
+% レイテンシがpath-steeringの移動時間に与える影響のモデル化。
+% goal crossing・直線・円形・幅が狭まる経路・標的付きsteeringの5課題で評価。
+% 本研究で「レイテンシを実測して報告する」方針の裏付け。
+@inproceedings{yamanaka2024latency,
+  author    = {Yamanaka, Shota and Stuerzlinger, Wolfgang},
+  title     = {The Effect of Latency on Movement Time in Path-Steering},
+  booktitle = {Proceedings of the 2024 CHI Conference on Human Factors in Computing Systems (CHI '24)},
+  year      = {2024},
+  publisher = {ACM},
+  doi       = {10.1145/3613904.3642316}
+}
+
+% steeringのthroughputと有効幅の計算法の改善。
+% 有効幅Weを単一ストローク内の移動方向に垂直な軌跡の分散から算出する定義を提案。
+@inproceedings{kasahara2024throughput,
+  author    = {Kasahara, Nobuhito and Oba, Yosuke and Yamanaka, Shota and
+               Batmaz, Anil Ufuk and Stuerzlinger, Wolfgang and Miyashita, Homei},
+  title     = {Better Definition and Calculation of Throughput and Effective Parameters
+               for Steering to Account for Subjective Speed-Accuracy Tradeoffs},
+  booktitle = {Proceedings of the 2024 CHI Conference on Human Factors in Computing Systems (CHI '24)},
+  year      = {2024},
+  publisher = {ACM},
+  doi       = {10.1145/3613904.3642084}
+}
+
+% GUI由来のsteering則がVRの車の運転（曲線の制約経路）に適用できるかの検証。
+% Sliding Penguin のような「コースを滑る」課題との接続に使える。
+@article{yamanaka2023vrdriving,
+  author  = {Yamanaka, Shota and Takaku, Takumi and Funazaki, Yukina and
+             Seto, Noboru and Nakamura, Satoshi},
+  title   = {Evaluating the Applicability of GUI-Based Steering Laws to VR Car Driving:
+             A Case of Curved Constrained Paths},
+  journal = {Proceedings of the ACM on Human-Computer Interaction},
+  year    = {2023},
+  volume  = {7},
+  number  = {ISS},
+  articleno = {430},
+  numpages  = {21},
+  month   = {11}
+}
+
+% ===== Fitts 課題側 =====
+
+% 2D Fitts課題では標的数が奇数でなければ移動距離が一定にならず、
+% throughputの値が誤りになることを指摘。本研究が15標的（奇数）にした根拠。
+@article{roigmaimo2026odd,
+  author  = {Roig-Maim\'{o}, Maria Francesca and Mas-Sans\'{o}, Ramon and MacKenzie, I. Scott},
+  title   = {Design of 2D {Fitts'} Law Experiments: An Odd Thing About Targets},
+  journal = {Applied Ergonomics},
+  year    = {2026},
+  volume  = {131},
+  pages   = {104680},
+  doi     = {10.1016/j.apergo.2025.104680}
+}
