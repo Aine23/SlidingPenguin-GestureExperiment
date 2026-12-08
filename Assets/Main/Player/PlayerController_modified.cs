@@ -19,6 +19,11 @@ public class PlayerController : MonoBehaviour
     private PlayerState currentState = PlayerState.Idle;
     private bool isSpeedUp = false;
     private bool isFalled = false;
+    /// <summary>
+    /// 落下して復帰を待っている間かどうか（外から確認する用）。
+    /// ジョイスティックの表示や入力のリセットに使う。
+    /// </summary>
+    public bool IsFalled => isFalled;
 
     private float coyoteTime = 0.1f;
 
