@@ -25,7 +25,10 @@ public static class DataExporter
         System.Action onComplete = null)
     {
         string timestamp = GetTimestamp();
-        string baseDirName = $"log_{timestamp}";
+        string sessionId = (ExperimentManager.Instance != null && ExperimentManager.Instance.IsInitialized)
+            ? ExperimentManager.Instance.SessionId
+            : "unknown";
+        string baseDirName = $"log_{sessionId}_{timestamp}";
 
 #if UNITY_WEBGL && !UNITY_EDITOR
         // WebGL: メインスレッドでの時分割処理 (Coroutine) に委譲
